@@ -144,6 +144,7 @@ Définit les règles d'un abonnement.
 - `nom`
 - `maxPrets`
 - `dureePretJours`
+- `maxProlongations`
 - `prixCentimes`
 
 La formule détermine notamment le nombre maximal de prêts simultanés et la durée de prêt.
@@ -193,6 +194,8 @@ Représente une réservation effectuée par un utilisateur.
 - `expireLe`
 - `utilisateur_id`
 - `edition_id`
+- `siteRetrait_id`
+- `exemplaire_id` — facultatif, renseigné quand un exemplaire est mis de côté
 
 **Statuts possibles :**
 - en attente
@@ -215,7 +218,6 @@ Représente une pénalité liée notamment à un retard, une perte ou une dégra
 - `montantCentimes`
 - `payeeLe`
 - `pret_id`
-- `utilisateur_id`
 
 **Motifs possibles :**
 - retard
@@ -386,7 +388,7 @@ Un prêt peut générer une ou plusieurs pénalités selon les règles métier.
 PRET 1 ─────────── N PENALITE
 ```
 
-Une pénalité peut également être associée à l'utilisateur concerné.
+L'utilisateur concerné est retrouvé par le prêt.
 
 ---
 
@@ -488,11 +490,12 @@ PRET.utilisateur_id
 PRET.exemplaire_id
 RESERVATION.utilisateur_id
 RESERVATION.edition_id
+RESERVATION.siteRetrait_id
+RESERVATION.exemplaire_id
 CONTRIBUTION.personne_id
 CONTRIBUTION.edition_id
 TRANSFERT.exemplaire_id
 PENALITE.pret_id
-PENALITE.utilisateur_id
 ```
 
 ### Cohérence des sites
@@ -630,6 +633,7 @@ FORMULE(
     nom,
     maxPrets,
     dureePretJours,
+    maxProlongations,
     prixCentimes
 )
 
@@ -655,6 +659,8 @@ RESERVATION(
     id PK,
     utilisateur_id FK -> UTILISATEUR.id,
     edition_id FK -> EDITION.id,
+    siteRetrait_id FK -> SITE.id,
+    exemplaire_id FK -> EXEMPLAIRE.id NULL,
     creeLe,
     statut,
     expireLe
@@ -663,7 +669,6 @@ RESERVATION(
 PENALITE(
     id PK,
     pret_id FK -> PRET.id,
-    utilisateur_id FK -> UTILISATEUR.id,
     motif,
     montantCentimes,
     payeeLe
@@ -681,23 +686,7 @@ TRANSFERT(
 
 ---
 
-## 11. Points à valider avec l'équipe
-
-Avant de finaliser le MCD/MLD, l'équipe doit confirmer :
-
-1. Une œuvre peut-elle avoir zéro édition ou doit-elle toujours avoir au moins une édition ?
-2. Un utilisateur peut-il avoir plusieurs abonnements actifs simultanément ?
-3. Une réservation peut-elle être annulée par l'utilisateur ?
-4. Une pénalité est-elle toujours liée à un prêt ?
-5. Une prolongation est-elle limitée par `maxProlongations` ?
-6. Un utilisateur peut-il réserver une édition disponible uniquement dans l'autre site ?
-7. Combien de temps un exemplaire réservé reste-t-il mis de côté ?
-8. Comment gérer les auteurs multiples ?
-9. Comment gérer les données incomplètes provenant d'Open Library ?
-
----
-
-## 12. Objectif du diagramme
+## 11. Objectif du diagramme
 
 Le diagramme de données final doit représenter clairement :
 
