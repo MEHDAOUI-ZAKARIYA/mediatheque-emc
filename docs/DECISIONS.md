@@ -1,29 +1,29 @@
-# Journal des décisions
+#Journal des Décisions
 
-## 2026-11-30 : Questions du sujet
+## 30 novembre 2026 : Questions Sujettes
 
 **Deux éditions d'un même roman sont-elles la même oeuvre ?**
-Oui. Une oeuvre regroupe ses éditions, ce qui évite de répéter titre et auteurs.
+Oui car un ouvrage se compose de ses éditions et ainsi on évite la répétition des titres et des auteurs.
 
 **Peut-on réserver un document disponible uniquement dans l'autre site ?**
-Oui. L'adhérent choisit un site de retrait et l'exemplaire y est transféré.
+Oui, le membre sélectionne un site de retrait puis la copie est déplacée là-bas.
 
 **Combien de temps un document réservé reste-t-il mis de côté ?**
-5 jours à partir de sa disponibilité sur le site de retrait. Ensuite la réservation expire et le suivant est servi. Ce délai laisse le temps de passer sans bloquer la file.
+5 jours à partir de sa disponibilité sur le site de retrait après ce délai la réservation expire et la suivante est traitée. Cette période permet aux membres de passer sans faire la queue.
 
 **Comment représenter les auteurs multiples, traducteurs, illustrateurs ?**
-Les auteurs sont liés à l'oeuvre (plusieurs possibles). Les autres rôles passent par Contribution, liée à l'édition.
+Les auteurs sont associés à l'œuvre (plusieurs possibilités). Tous les autres rôles sont gérés grâce à la contribution associée à l'édition.
 
 **Que faire si Open Library renvoie des données incomplètes ou différentes ?**
-Les données du catalogue ne sont jamais écrasées automatiquement. Les champs manquants restent vides et le bibliothécaire complète ou valide.
+Les données du catalogue ne sont jamais mises à jour automatiquement. Les champs manquants sont laissés vides et le bibliothécaire les complète ou les valide.
 
-## 2026-11-30 : Hypothèses complémentaires
+## 30 novembre 2026 : Hypothèses Supplémentaires
 
-- Une oeuvre peut exister sans édition (saisie en cours).
-- Un adhérent n'a qu'un abonnement actif à la fois.
-- Un adhérent peut annuler sa réservation.
-- La réservation porte sur une édition précise.
-- Une pénalité est toujours liée à un prêt ; l'adhérent est retrouvé par ce prêt.
-- Le nombre maximal de prolongations dépend de la formule.
-- Retard : 1 DH par jour, plafonné à 50 DH par prêt.
-- Perte : 150 DH. Dégradation : 50 DH.
+- Un ouvrage peut être sans édition (actuellement ajouté).
+- Un membre ne peut avoir qu'une seule abonnement actif.
+- Un membre peut annuler sa réservation.
+- La réservation concerne une édition précise.
+- Il y a toujours un pénalité associé à un prêt ; le membre est donc retracé grâce à ce prêt.
+- Le nombre de prorogations dépend du plan.
+- Frais de retard : 1 DH par jour, jusqu'à 50 DH par prêt.
+- Perdu : 150 DH. Endommagé : 50 DH.
