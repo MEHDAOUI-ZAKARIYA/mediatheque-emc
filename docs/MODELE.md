@@ -392,62 +392,25 @@ Une pénalité peut également être associée à l'utilisateur concerné.
 
 ## 5. Vue globale du modèle
 
-```text
-                         ┌──────────────┐
-                         │    OEUVRE    │
-                         │──────────────│
-                         │ id           │
-                         │ titre        │
-                         │ description  │
-                         │ anneeCreation│
-                         └──────┬───────┘
-                                │
-                             1:N│
-                                ▼
-                         ┌──────────────┐
-                         │    EDITION   │
-                         │──────────────│
-                         │ id           │
-                         │ isbn         │
-                         │ support      │
-                         │ editeur      │
-                         │ anneePub...  │
-                         │ langue       │
-                         └──────┬───────┘
-                                │
-                             1:N│
-                                ▼
-                         ┌──────────────┐
-                         │  EXEMPLAIRE  │
-                         │──────────────│
-                         │ id           │
-                         │ codeBarres   │
-                         │ siteRatt...  │
-                         │ siteActuel   │
-                         │ statut       │
-                         └──────┬───────┘
-                                │
-                  ┌─────────────┼─────────────┐
-                  │             │             │
-                  ▼             ▼             ▼
-              ┌──────┐   ┌─────────────┐  ┌────────────┐
-              │ PRET │   │ RESERVATION │  │ TRANSFERT  │
-              └──┬───┘   └──────┬──────┘  └─────┬──────┘
-                 │              │               │
-                 ▼              ▼               ▼
-            UTILISATEUR     UTILISATEUR        SITE
-                 │
-                 │
-                 ▼
-            ABONNEMENT
-                 │
-                 ▼
-              FORMULE
-
-
-PERSONNE ─────────────── CONTRIBUTION ─────────────── EDITION
-   │
-   └──────────────────── auteur ───────────────────── OEUVRE
+```mermaid
+erDiagram
+    OEUVRE }o--o{ PERSONNE : auteurs
+    OEUVRE ||--o{ EDITION : publiee
+    EDITION ||--o{ CONTRIBUTION : a
+    PERSONNE ||--o{ CONTRIBUTION : participe
+    EDITION ||--o{ EXEMPLAIRE : possede
+    SITE ||--o{ EXEMPLAIRE : heberge
+    UTILISATEUR ||--o{ ABONNEMENT : souscrit
+    FORMULE ||--o{ ABONNEMENT : definit
+    UTILISATEUR ||--o{ PRET : emprunte
+    EXEMPLAIRE ||--o{ PRET : concerne
+    UTILISATEUR ||--o{ RESERVATION : reserve
+    EDITION ||--o{ RESERVATION : visee
+    SITE ||--o{ RESERVATION : retrait
+    EXEMPLAIRE |o--o{ RESERVATION : attribue
+    PRET ||--o{ PENALITE : genere
+    EXEMPLAIRE ||--o{ TRANSFERT : circule
+    SITE ||--o{ TRANSFERT : depart_arrivee
 ```
 
 ---
