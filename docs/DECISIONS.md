@@ -27,3 +27,15 @@ Les données du catalogue ne sont jamais mises à jour automatiquement. Les cham
 - Le nombre de prorogations dépend du plan.
 - Frais de retard : 1 DH par jour, jusqu'à 50 DH par prêt.
 - Perdu : 150 DH. Endommagé : 50 DH.
+
+## 1er décembre 2026 : Règles de circulation
+
+- Pas de prêt ni de réservation sans abonnement en cours.
+- Un prêt en retard ne peut pas être prolongé. Une prolongation ajoute la durée de la formule à la date prévue.
+- La file d'attente suit la date de réservation. Si un exemplaire est libre, il est attribué immédiatement.
+- Les 5 jours de mise de côté commencent à la disponibilité sur le site de retrait, donc après le transfert.
+- Un exemplaire rendu sur un autre site sert d'abord la file ; sans réservation, il repart vers son site de rattachement.
+- Pénalité de retard par jour calendaire, cumulable avec la perte ou la dégradation.
+- Les pénalités impayées ne bloquent pas un nouveau prêt (le client ne l'a pas demandé).
+- Accès simultanés : chaque opération verrouille l'édition concernée dans une transaction.
+- L'expiration se lance chaque jour avec `app:expirer-reservations`, ou depuis le guichet.
