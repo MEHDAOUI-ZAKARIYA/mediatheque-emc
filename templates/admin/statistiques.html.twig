@@ -1,0 +1,40 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Statistiques{% endblock %}
+
+{% block main %}
+    <h2 class="h4">Taux de rotation (12 derniers mois)</h2>
+    <p class="text-muted">Nombre de prêts divisé par le nombre d'exemplaires non perdus.</p>
+    <table class="table">
+        <thead><tr><th>Support</th><th>Prêts</th><th>Exemplaires</th><th>Rotation</th></tr></thead>
+        <tbody>
+        {% for l in rotation %}
+            <tr><td>{{ l.support|capitalize }}</td><td>{{ l.prets }}</td><td>{{ l.exemplaires }}</td><td>{{ l.taux|number_format(2, ',', ' ') }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <h2 class="h4 mt-4">Documents les plus empruntés</h2>
+    <table class="table">
+        <thead><tr><th>Œuvre</th><th>Prêts</th></tr></thead>
+        <tbody>
+        {% for l in plus %}
+            <tr><td>{{ l.titre }}</td><td>{{ l.prets }}</td></tr>
+        {% else %}
+            <tr><td colspan="2">Aucun prêt.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <h2 class="h4 mt-4">Documents jamais empruntés ({{ jamais|length }})</h2>
+    <table class="table">
+        <thead><tr><th>Œuvre</th><th>Support</th><th>Exemplaires</th></tr></thead>
+        <tbody>
+        {% for l in jamais %}
+            <tr><td>{{ l.titre }}</td><td>{{ l.support }}</td><td>{{ l.exemplaires }}</td></tr>
+        {% else %}
+            <tr><td colspan="3">Tous les documents ont été empruntés.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

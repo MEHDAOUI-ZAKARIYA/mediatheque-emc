@@ -1,0 +1,71 @@
+{% extends 'public/gabarit.html.twig' %}
+
+{% block title %}Mon espace{% endblock %}
+
+{% block body %}
+    <h1>Bonjour {{ app.user.prenom }}</h1>
+
+    <h2>Prêts en cours</h2>
+    <table>
+        <thead><tr><th>Document</th><th>À rendre le</th><th></th></tr></thead>
+        <tbody>
+        {% for p in en_cours %}
+            <tr>
+                <td>{{ p.exemplaire.edition.oeuvre.titre }}</td>
+                <td>{{ p.dateRetourPrevue|date('d/m/Y') }}{% if p.dateRetourPrevue < aujourdhui %} <strong>(en retard)</strong>{% endif %}</td>
+                <td>
+                    <form method="post" action="{{ path('app_prolonger', {id: p.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('espace') }}">
+                        <button>Prolonger</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="3">Aucun prêt en cours.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>Réservations</h2>
+    <table>
+        <thead><tr><th>Document</th><th>Retrait</th><th>État</th><th></th></tr></thead>
+        <tbody>
+        {% for r in reservations %}
+            <tr>
+                <td>{{ r.edition.oeuvre.titre }}</td>
+                <td>{{ r.siteRetrait.nom }}</td>
+                <td>{{ r.statut.libelle }}{% if r.expireLe %} jusqu'au {{ r.expireLe|date('d/m/Y') }}{% endif %}</td>
+                <td>
+                    <form method="post" action="{{ path('app_annuler', {id: r.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('espace') }}">
+                        <button>Annuler</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4">Aucune réservation.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    {% if penalites %}
+        <h2>Pénalités à régler</h2>
+        <ul>
+            {% for x in penalites %}
+                <li>{{ x.pret.exemplaire.edition.oeuvre.titre }} : {{ x.motif.libelle }}, {{ (x.montantCentimes / 100)|number_format(2, ',', ' ') }} DH</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <h2>Historique (50 derniers)</h2>
+    <table>
+        <thead><tr><th>Document</th><th>Emprunté le</th><th>Rendu le</th></tr></thead>
+        <tbody>
+        {% for p in historique %}
+            <tr><td>{{ p.exemplaire.edition.oeuvre.titre }}</td><td>{{ p.dateEmprunt|date('d/m/Y') }}</td><td>{{ p.dateRetour|date('d/m/Y') }}</td></tr>
+        {% else %}
+            <tr><td colspan="3">Aucun prêt terminé.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

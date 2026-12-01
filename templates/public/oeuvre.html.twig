@@ -1,0 +1,40 @@
+{% extends 'public/gabarit.html.twig' %}
+
+{% block title %}{{ oeuvre.titre }}{% endblock %}
+
+{% block body %}
+    <h1>{{ oeuvre.titre }}</h1>
+    <p>{{ oeuvre.auteurs|join(', ') }}</p>
+    {% if oeuvre.description %}<p>{{ oeuvre.description }}</p>{% endif %}
+
+    {% for bloc in editions %}
+        {% set e = bloc.edition %}
+        <h2>{{ e.support.libelle }}{% if e.editeur %} · {{ e.editeur }}{% endif %}{% if e.anneePublication %} · {{ e.anneePublication }}{% endif %}</h2>
+        {% if e.isbn %}<p>ISBN {{ e.isbn }}</p>{% endif %}
+        {% if e.couvertureUrl %}<img src="{{ e.couvertureUrl }}" alt="Couverture" width="120">{% endif %}
+        <table>
+            <thead><tr><th>Exemplaire</th><th>Site</th><th>Disponibilité</th></tr></thead>
+            <tbody>
+            {% for x in bloc.exemplaires %}
+                <tr><td>{{ x.codeBarres }}</td><td>{{ x.siteActuel.nom }}</td><td>{{ x.statut.libelle }}</td></tr>
+            {% else %}
+                <tr><td colspan="3">Aucun exemplaire.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+        {% if app.user and bloc.exemplaires %}
+            <form method="post" action="{{ path('app_reserver', {id: e.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('espace') }}">
+                <label>Retrait à
+                    <select name="site">{% for s in sites %}<option value="{{ s.id }}">{{ s.nom }}</option>{% endfor %}</select>
+                </label>
+                <button>Réserver</button>
+            </form>
+        {% elseif not app.user %}
+            <p><a href="{{ path('app_connexion') }}">Connectez-vous</a> pour réserver.</p>
+        {% endif %}
+    {% else %}
+        <p>Aucune édition pour le moment.</p>
+    {% endfor %}
+{% endblock %}

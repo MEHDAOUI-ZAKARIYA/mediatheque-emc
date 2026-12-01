@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Médiathèques{% endblock %}</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 60rem; margin: 0 auto; padding: 1rem; line-height: 1.5; }
+        nav { display: flex; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid #ccc; padding-bottom: .75rem; }
+        table { width: 100%; border-collapse: collapse; display: block; overflow-x: auto; }
+        th, td { text-align: left; padding: .4rem .8rem .4rem 0; border-bottom: 1px solid #eee; }
+        input, select, button { font: inherit; padding: .4rem .6rem; }
+        .succes { background: #e3f4e5; padding: .6rem; } .erreur { background: #fde7e9; padding: .6rem; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="{{ path('app_catalogue') }}">Catalogue</a>
+        {% if app.user %}
+            <a href="{{ path('app_espace') }}">Mon espace</a>
+            {% if is_granted('ROLE_BIBLIOTHECAIRE') %}<a href="{{ path('admin') }}">Administration</a>{% endif %}
+            <a href="{{ path('app_deconnexion') }}">Se déconnecter</a>
+        {% else %}
+            <a href="{{ path('app_connexion') }}">Se connecter</a>
+        {% endif %}
+    </nav>
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}<p class="{{ type }}">{{ message }}</p>{% endfor %}
+    {% endfor %}
+    {% block body %}{% endblock %}
+</body>
+</html>

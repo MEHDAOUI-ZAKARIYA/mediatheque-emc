@@ -13,14 +13,10 @@ class SecuriteController extends AbstractController
     public function accueil(): Response
     {
         if (!$this->getUser()) {
-            return $this->redirectToRoute('app_connexion');
+            return $this->redirectToRoute('app_catalogue');
         }
 
-        if ($this->isGranted('ROLE_BIBLIOTHECAIRE')) {
-            return $this->redirectToRoute('admin');
-        }
-
-        return $this->render('security/accueil.html.twig');
+        return $this->redirectToRoute($this->isGranted('ROLE_BIBLIOTHECAIRE') ? 'admin' : 'app_espace');
     }
 
     #[Route('/connexion', name: 'app_connexion')]

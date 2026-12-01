@@ -1,0 +1,38 @@
+{% extends 'public/gabarit.html.twig' %}
+
+{% block title %}Catalogue{% endblock %}
+
+{% block body %}
+    <h1>Catalogue</h1>
+    <form method="get" action="{{ path('app_catalogue') }}">
+        <input type="search" name="q" value="{{ q }}" placeholder="Titre, auteur ou ISBN" aria-label="Recherche">
+        <select name="support" aria-label="Support">
+            <option value="">Tous les supports</option>
+            {% for s in supports %}<option value="{{ s.value }}" {{ support == s ? 'selected' }}>{{ s.libelle }}</option>{% endfor %}
+        </select>
+        <button>Rechercher</button>
+    </form>
+
+    <p>{{ total }} résultat(s)</p>
+    <table>
+        <thead><tr><th>Titre</th><th>Auteurs</th></tr></thead>
+        <tbody>
+        {% for o in oeuvres %}
+            <tr>
+                <td><a href="{{ path('app_oeuvre', {id: o.id}) }}">{{ o.titre }}</a></td>
+                <td>{{ o.auteurs|join(', ') }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="2">Aucun document trouvé.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    {% if pages > 1 %}
+        <p>
+            {% if page > 1 %}<a href="{{ path('app_catalogue', {q: q, support: support ? support.value : '', page: page - 1}) }}">← Précédent</a>{% endif %}
+            Page {{ page }} / {{ pages }}
+            {% if page < pages %}<a href="{{ path('app_catalogue', {q: q, support: support ? support.value : '', page: page + 1}) }}">Suivant →</a>{% endif %}
+        </p>
+    {% endif %}
+{% endblock %}

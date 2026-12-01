@@ -60,6 +60,10 @@ class DashboardController extends AbstractDashboardController
         yield MenuItem::linkTo(PenaliteCrudController::class, 'Pénalités', 'fa fa-coins');
         yield MenuItem::linkTo(TransfertCrudController::class, 'Transferts', 'fa fa-truck');
 
+        yield MenuItem::section('Pilotage');
+        yield MenuItem::linkToRoute('Statistiques', 'fa fa-chart-column', 'admin_statistiques');
+        yield MenuItem::linkToRoute('Catalogue public', 'fa fa-globe', 'app_catalogue');
+
         yield MenuItem::section('Configuration')->setPermission('ROLE_ADMIN');
         yield MenuItem::linkTo(SiteCrudController::class, 'Sites', 'fa fa-building')->setPermission('ROLE_ADMIN');
         yield MenuItem::linkTo(FormuleCrudController::class, 'Formules', 'fa fa-tags')->setPermission('ROLE_ADMIN');
