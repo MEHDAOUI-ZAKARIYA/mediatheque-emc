@@ -47,3 +47,15 @@ Les données du catalogue ne sont jamais mises à jour automatiquement. Les cham
 - Les comptes sont créés par le personnel (pas d'inscription libre), car un abonnement est requis.
 - Taux de rotation : prêts des 12 derniers mois divisés par le nombre d'exemplaires non perdus.
 - « Jamais emprunté » se calcule par édition ; « les plus empruntés » par œuvre.
+
+## 2 décembre 2026 : Import Open Library
+
+- **Création seulement.** L'import crée des fiches ; il ne modifie jamais une fiche existante, même si Open Library affiche d'autres valeurs. Le bibliothécaire corrige à la main dans le back-office. C'est la réponse à la dernière question du sujet : le catalogue fait foi.
+- **Données incomplètes.** Seul le titre est indispensable. Auteurs, éditeur, année ou couverture absents restent vides, et l'écran d'import liste ce qui manque pour que le bibliothécaire complète.
+- **ISBN.** Les ISBN-10 sont contrôlés puis convertis en ISBN-13, format unique du catalogue. Un ISBN dont la clé de contrôle est fausse est refusé avant tout appel réseau.
+- **Même œuvre.** Une notice dont le titre et au moins un auteur correspondent à une œuvre existante devient une nouvelle édition de cette œuvre (première réponse du sujet).
+- **Support.** Open Library ne le donne pas de façon fiable : le bibliothécaire le choisit pour le lot (livre par défaut).
+- **Par lot.** 50 ISBN au maximum, envoyés par groupes de 20 dans une même requête pour limiter les appels. Chaque fiche est créée dans sa propre transaction.
+- **Service indisponible.** Délai de 10 secondes, message clair et rien de créé ; le bibliothécaire peut saisir la fiche à la main.
+- **Couvertures.** Seules les adresses https sont conservées, car l'adresse est affichée dans les pages du catalogue.
+- **Pas de clé d'API.** Open Library est gratuite et n'en demande pas ; l'application ne contient donc aucun secret externe.
