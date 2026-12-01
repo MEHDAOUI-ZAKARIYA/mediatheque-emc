@@ -39,3 +39,11 @@ Les données du catalogue ne sont jamais mises à jour automatiquement. Les cham
 - Les pénalités impayées ne bloquent pas un nouveau prêt (le client ne l'a pas demandé).
 - Accès simultanés : chaque opération verrouille l'édition concernée dans une transaction.
 - L'expiration se lance chaque jour avec `app:expirer-reservations`, ou depuis le guichet.
+
+## 1er décembre 2026 : Produit
+
+- Le catalogue est public ; la réservation demande un compte.
+- L'adhérent peut réserver, annuler et prolonger lui-même, avec les mêmes règles qu'au guichet.
+- Les comptes sont créés par le personnel (pas d'inscription libre), car un abonnement est requis.
+- Taux de rotation : prêts des 12 derniers mois divisés par le nombre d'exemplaires non perdus.
+- « Jamais emprunté » se calcule par édition ; « les plus empruntés » par œuvre.
