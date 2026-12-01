@@ -101,6 +101,8 @@ class AccesBackOfficeTest extends WebTestCase
             yield "création $nom" => ["/admin/$nom/new"];
         }
 
+        yield 'guichet' => ['/admin/guichet'];
+
         foreach (['pret', 'reservation', 'penalite', 'transfert'] as $nom) {
             yield "liste $nom" => ["/admin/$nom"];
         }
