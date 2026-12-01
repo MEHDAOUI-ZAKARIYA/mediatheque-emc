@@ -2,7 +2,10 @@
 
 namespace App\Enum;
 
-enum MotifPenalite: string
+use Symfony\Contracts\Translation\TranslatableInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+enum MotifPenalite: string implements TranslatableInterface
 {
     case Retard = 'retard';
     case Perte = 'perte';
@@ -15,5 +18,10 @@ enum MotifPenalite: string
             self::Perte => 'Perte',
             self::Degradation => 'Dégradation',
         };
+    }
+
+    public function trans(TranslatorInterface $translator, ?string $locale = null): string
+    {
+        return $this->libelle();
     }
 }

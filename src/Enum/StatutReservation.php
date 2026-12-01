@@ -2,7 +2,10 @@
 
 namespace App\Enum;
 
-enum StatutReservation: string
+use Symfony\Contracts\Translation\TranslatableInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+enum StatutReservation: string implements TranslatableInterface
 {
     case EnAttente = 'en_attente';
     case Disponible = 'disponible';
@@ -19,5 +22,10 @@ enum StatutReservation: string
             self::Annulee => 'Annulée',
             self::Expiree => 'Expirée',
         };
+    }
+
+    public function trans(TranslatorInterface $translator, ?string $locale = null): string
+    {
+        return $this->libelle();
     }
 }

@@ -2,7 +2,10 @@
 
 namespace App\Enum;
 
-enum StatutExemplaire: string
+use Symfony\Contracts\Translation\TranslatableInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+enum StatutExemplaire: string implements TranslatableInterface
 {
     case Disponible = 'disponible';
     case Emprunte = 'emprunte';
@@ -21,5 +24,10 @@ enum StatutExemplaire: string
             self::Abime => 'Abîmé',
             self::Perdu => 'Perdu',
         };
+    }
+
+    public function trans(TranslatorInterface $translator, ?string $locale = null): string
+    {
+        return $this->libelle();
     }
 }

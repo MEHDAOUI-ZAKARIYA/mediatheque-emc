@@ -2,6 +2,7 @@
 
 namespace App\Command;
 
+use App\Demo\Catalogue;
 use App\Entity\Abonnement;
 use App\Entity\Contribution;
 use App\Entity\Edition;
@@ -29,6 +30,8 @@ class ChargerDemoCommand extends Command
 {
     private const MOT_DE_PASSE = 'demo1234';
 
+    private ?string $hash = null;
+
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly UserPasswordHasherInterface $hasher,
@@ -53,63 +56,94 @@ class ChargerDemoCommand extends Command
         $this->utilisateur('admin@demo.test', 'Amina', 'Admin', ['ROLE_ADMIN']);
         $this->utilisateur('biblio@demo.test', 'Brahim', 'Biblio', ['ROLE_BIBLIOTHECAIRE']);
 
+        $prenoms = ['Salma', 'Youssef', 'Khadija', 'Omar', 'Imane', 'Mehdi', 'Hajar', 'Anas', 'Nadia', 'Rachid'];
+        $noms = ['Alaoui', 'Bennani', 'Idrissi', 'Tazi', 'Chafik', 'Amrani'];
+
         $adherents = [];
-        foreach ([['Salma', 'Alaoui'], ['Youssef', 'Bennani'], ['Khadija', 'Idrissi'], ['Omar', 'Tazi']] as $i => [$prenom, $nom]) {
-            $adherent = $this->utilisateur(sprintf('adherent%d@demo.test', $i + 1), $prenom, $nom, ['ROLE_ADHERENT']);
+        for ($i = 0; $i < 60; ++$i) {
+            $adherent = $this->utilisateur(sprintf('adherent%d@demo.test', $i + 1), $prenoms[$i % 10], $noms[intdiv($i, 10)], ['ROLE_ADHERENT']);
             $this->persist((new Abonnement())
                 ->setUtilisateur($adherent)
                 ->setFormule(0 === $i % 2 ? $standard : $etendue)
-                ->setDateDebut(new \DateTimeImmutable('today -2 months'))
-                ->setDateFin(new \DateTimeImmutable('today +10 months')));
+                ->setDateDebut(new \DateTimeImmutable('today -13 months'))
+                ->setDateFin(new \DateTimeImmutable('today +11 months')));
             $adherents[] = $adherent;
         }
 
-        // [titre, année, prénom auteur, nom auteur, support, éditeur]
-        $catalogue = [
-            ['Les Misérables', 1862, 'Victor', 'Hugo', Support::Livre, 'Gallimard'],
-            ['Le Comte de Monte-Cristo', 1844, 'Alexandre', 'Dumas', Support::Livre, 'Le Livre de Poche'],
-            ['L\'Étranger', 1942, 'Albert', 'Camus', Support::Livre, 'Gallimard'],
-            ['La Boîte à merveilles', 1954, 'Ahmed', 'Sefrioui', Support::Livre, 'Seuil'],
-            ['Le Passé simple', 1954, 'Driss', 'Chraïbi', Support::Livre, 'Denoël'],
-            ['Persepolis', 2000, 'Marjane', 'Satrapi', Support::Bd, 'L\'Association'],
-            ['Le Lotus bleu', 1936, null, 'Hergé', Support::Bd, 'Casterman'],
-            ['Les Temps modernes', 1936, 'Charlie', 'Chaplin', Support::Dvd, 'MK2'],
-        ];
+        mt_srand(2026); // mêmes données à chaque chargement
 
-        $exemplaires = [];
+        $personnes = [];
         $editions = [];
+        $exemplaires = [];
         $numero = 1;
-        foreach ($catalogue as [$titre, $annee, $prenom, $nom, $support, $editeur]) {
-            $auteur = $this->persist((new Personne())->setPrenom($prenom)->setNom($nom));
-            $oeuvre = $this->persist((new Oeuvre())->setTitre($titre)->setAnneeCreation($annee)->addAuteur($auteur));
-            $edition = $this->persist((new Edition())->setOeuvre($oeuvre)->setSupport($support)->setEditeur($editeur)->setLangue('français'));
-            $editions[] = $edition;
+        foreach (Catalogue::titres() as [$titre, $prenom, $nom, $code]) {
+            $support = Support::from($code);
+            $auteur = $personnes[$prenom.' '.$nom] ??= $this->persist((new Personne())->setPrenom($prenom)->setNom($nom));
+            $oeuvre = $this->persist((new Oeuvre())->setTitre($titre)->addAuteur($auteur));
 
-            if (Support::Dvd === $support) {
-                $this->persist((new Contribution())->setEdition($edition)->setPersonne($auteur)->setRole(RoleContribution::Realisateur));
-            }
+            // Une partie des livres existe en deux éditions
+            $nbEditions = Support::Livre === $support && 0 === mt_rand(0, 2) ? 2 : 1;
+            for ($i = 0; $i < $nbEditions; ++$i) {
+                $edition = $this->persist((new Edition())
+                    ->setOeuvre($oeuvre)
+                    ->setSupport($support)
+                    ->setEditeur(match ($support) {
+                        Support::Livre => ['Gallimard', 'Le Livre de Poche'][$i],
+                        Support::Bd => 'Casterman',
+                        Support::Dvd => 'MK2',
+                    })
+                    ->setLangue('français'));
+                $editions[] = $edition;
 
-            foreach ([$centre, $quartier] as $site) {
-                $exemplaires[] = $this->persist((new Exemplaire())
-                    ->setEdition($edition)
-                    ->setCodeBarres(sprintf('MED-%05d', $numero++))
-                    ->setSiteRattachement($site)
-                    ->setSiteActuel($site));
+                if (Support::Dvd === $support) {
+                    $this->persist((new Contribution())->setEdition($edition)->setPersonne($auteur)->setRole(RoleContribution::Realisateur));
+                }
+
+                $nbExemplaires = mt_rand(2, 5);
+                for ($j = 0; $j < $nbExemplaires; ++$j) {
+                    $site = 0 === $j % 2 ? $centre : $quartier;
+                    $exemplaires[] = $this->persist((new Exemplaire())
+                        ->setEdition($edition)
+                        ->setCodeBarres(sprintf('MED-%05d', $numero++))
+                        ->setSiteRattachement($site)
+                        ->setSiteActuel($site));
+                }
             }
         }
 
-        // Un prêt en cours, un prêt en retard, un prêt rendu en retard avec pénalité
-        $this->pret($adherents[0], $exemplaires[0], '-5 days', '+16 days');
-        $this->pret($adherents[1], $exemplaires[2], '-30 days', '-9 days');
-        $ancien = $this->pret($adherents[2], $exemplaires[4], '-40 days', '-19 days', '-15 days');
-        $this->persist((new Penalite())->setPret($ancien)->setMotif(MotifPenalite::Retard)->setMontantCentimes(400));
+        // Historique : prêts rendus, certains en retard avec pénalité
+        for ($i = 0; $i < 250; ++$i) {
+            $debut = mt_rand(60, 360);
+            $duree = mt_rand(5, 30);
+            $pret = $this->pret(
+                $adherents[mt_rand(0, \count($adherents) - 1)],
+                $exemplaires[mt_rand(0, \count($exemplaires) - 1)],
+                sprintf('-%d days', $debut),
+                sprintf('-%d days', $debut - 21),
+                sprintf('-%d days', $debut - $duree),
+            );
 
-        // Les deux exemplaires de la dernière édition sont sortis : une réservation attend
-        $this->pret($adherents[0], $exemplaires[14], '-3 days', '+18 days');
-        $this->pret($adherents[1], $exemplaires[15], '-3 days', '+25 days');
+            if ($duree > 21) {
+                $this->persist((new Penalite())->setPret($pret)->setMotif(MotifPenalite::Retard)->setMontantCentimes(($duree - 21) * 100));
+            }
+        }
+
+        // Prêts en cours (un exemplaire différent à chaque fois), dont certains en retard
+        for ($i = 0; $i < 40; ++$i) {
+            $debut = mt_rand(1, 35);
+            $this->pret($adherents[$i % \count($adherents)], $exemplaires[$i * 5], sprintf('-%d days', $debut), sprintf('%+d days', 21 - $debut));
+        }
+
+        // Tous les exemplaires de la dernière édition sont sortis : une réservation attend
+        $derniere = $editions[\count($editions) - 1];
+        foreach ($exemplaires as $exemplaire) {
+            if ($exemplaire->getEdition() === $derniere && StatutExemplaire::Disponible === $exemplaire->getStatut()) {
+                $this->pret($adherents[mt_rand(40, 58)], $exemplaire, '-3 days', '+18 days');
+            }
+        }
         $this->persist((new Reservation())
-            ->setUtilisateur($adherents[3])
-            ->setEdition($editions[7])
+            ->setUtilisateur($adherents[59])
+            ->setEdition($derniere)
             ->setSiteRetrait($centre)
             ->setCreeLe(new \DateTimeImmutable('-1 day')));
 
@@ -148,7 +182,8 @@ class ChargerDemoCommand extends Command
     private function utilisateur(string $email, string $prenom, string $nom, array $roles): Utilisateur
     {
         $utilisateur = (new Utilisateur())->setEmail($email)->setPrenom($prenom)->setNom($nom)->setRoles($roles);
-        $utilisateur->setPassword($this->hasher->hashPassword($utilisateur, self::MOT_DE_PASSE));
+        $this->hash ??= $this->hasher->hashPassword($utilisateur, self::MOT_DE_PASSE);
+        $utilisateur->setPassword($this->hash);
 
         return $this->persist($utilisateur);
     }
