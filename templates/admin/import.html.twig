@@ -1,0 +1,37 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Import par ISBN{% endblock %}
+
+{% block main %}
+    <p>
+        Saisissez un ISBN, ou plusieurs (un par ligne, {{ max }} au maximum). Les fiches sont créées à partir d'Open Library ;
+        <strong>une fiche déjà présente n'est jamais modifiée</strong>, et il reste à ajouter les exemplaires.
+    </p>
+
+    <form method="post" class="card card-body mb-4">
+        <input type="hidden" name="_token" value="{{ csrf_token('import') }}">
+        <label for="isbns" class="form-label">ISBN</label>
+        <textarea id="isbns" name="isbns" rows="6" class="form-control mb-3" placeholder="9782070409189">{{ saisie }}</textarea>
+        <label for="support" class="form-label">Support</label>
+        <select id="support" name="support" class="form-select mb-3">
+            {% for s in supports %}<option value="{{ s.value }}" {{ support == s ? 'selected' }}>{{ s.libelle }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-primary">Importer</button>
+    </form>
+
+    {% if resultats is not null %}
+        <table class="table">
+            <thead><tr><th>ISBN</th><th>Résultat</th><th>Titre</th><th>Données manquantes</th></tr></thead>
+            <tbody>
+            {% for r in resultats %}
+                <tr>
+                    <td>{{ r.saisie }}</td>
+                    <td>{{ r.statut }}</td>
+                    <td>{{ r.titre ?? '—' }}</td>
+                    <td>{{ r.manques ? r.manques|join(', ') : '—' }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}
