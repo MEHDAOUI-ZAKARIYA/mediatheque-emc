@@ -40,6 +40,10 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?string $motDePasse = null;
 
+    /** Saisi dans le formulaire, jamais enregistré tel quel. */
+    #[Assert\Length(min: 8, max: 4096)]
+    private ?string $motDePasseEnClair = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -112,8 +116,21 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    public function getMotDePasseEnClair(): ?string
+    {
+        return $this->motDePasseEnClair;
+    }
+
+    public function setMotDePasseEnClair(?string $motDePasseEnClair): static
+    {
+        $this->motDePasseEnClair = $motDePasseEnClair;
+
+        return $this;
+    }
+
     public function eraseCredentials(): void
     {
+        $this->motDePasseEnClair = null;
     }
 
     public function __toString(): string
