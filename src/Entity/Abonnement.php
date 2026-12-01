@@ -3,10 +3,12 @@
 namespace App\Entity;
 
 use App\Repository\AbonnementRepository;
+use App\Validator\SansChevauchement;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: AbonnementRepository::class)]
+#[SansChevauchement]
 class Abonnement
 {
     #[ORM\Id]

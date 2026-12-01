@@ -54,6 +54,7 @@ class DashboardController extends AbstractDashboardController
         yield MenuItem::linkTo(AbonnementCrudController::class, 'Abonnements', 'fa fa-id-card');
 
         yield MenuItem::section('Circulation');
+        yield MenuItem::linkToRoute('Guichet', 'fa fa-cash-register', 'admin_guichet');
         yield MenuItem::linkTo(PretCrudController::class, 'Prêts', 'fa fa-right-left');
         yield MenuItem::linkTo(ReservationCrudController::class, 'Réservations', 'fa fa-clock');
         yield MenuItem::linkTo(PenaliteCrudController::class, 'Pénalités', 'fa fa-coins');
